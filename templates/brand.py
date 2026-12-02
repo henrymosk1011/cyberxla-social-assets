@@ -8,10 +8,13 @@ spec.json is a list of boards:
    "theme": "dark|bone|lime", "eyebrow": "OPTIONAL CAPS LABEL",
    "body": "<div class=\\"h\\" style=\\"font-size:128px\\">Line<br><span class=\\"chip\\">Punchline.</span></div>",
    "foot": "Optional small line at the bottom", "dm": true, "count": "1/5"}
+  "dm": true prints DM 'CYBER' to get started. (just DM 'CYBER' on reels);
+  "dm": " for a free audit." prints that ending instead.
 
 Building blocks you can use inside "body":
   <div class="h" style="font-size:NNNpx">Headline<br>...</div>   big bold headline
-  <span class="chip">Text</span>                                 highlight block
+  <span class="chip">Text</span>                                 highlight that hugs the words on each line
+                                                                 (no empty lime space; margin on a chip is ignored)
   <div class="sub">Plain line under the headline</div>
   <div class="rows"><div class="row"><div class="lab">LABEL</div><div class="val">Value</div></div>...</div>
   <div class="pills"><div class="pill">WORD</div>...</div>
@@ -37,7 +40,8 @@ def page(b):
     eyebrow = f'<div class="eyebrow">{b["eyebrow"]}</div>' if b.get("eyebrow") else ""
     dm = ""
     if b.get("dm"):
-        dm = '<div class="dm">DM ‘<span>CYBER</span>’' + ("" if b["size"] == "reel" else " to get started.") + "</div>"
+        tail = b["dm"] if isinstance(b["dm"], str) else ("" if b["size"] == "reel" else " to get started.")
+        dm = '<div class="dm">DM ‘<span>CYBER</span>’' + tail + "</div>"
     foot = f'<div class="foot">{b["foot"]}</div>' if b.get("foot") else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
@@ -50,7 +54,7 @@ body{{width:{w}px;height:{h}px;background:{T['bg']};color:{T['fg']};font-family:
 .mid{{display:flex;flex-direction:column;gap:44px}}
 .eyebrow{{font-size:30px;font-weight:700;letter-spacing:0.08em;color:{T['eyebrow']}}}
 .h{{font-weight:800;letter-spacing:-0.04em;line-height:0.97}}
-.chip{{display:inline-block;background:{T['chipbg']};color:{T['chipfg']};padding:0 22px 10px;border-radius:18px;line-height:1.05}}
+.chip{{display:inline;background:{T['chipbg']};color:{T['chipfg']};padding:0 .16em .06em;border-radius:.13em;line-height:1.17;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
 .sub{{font-size:46px;font-weight:700;line-height:1.15;letter-spacing:-0.01em}}
 .foot{{font-size:34px;font-weight:600;line-height:1.25;color:{T['mute']}}}
 .rows{{display:flex;flex-direction:column}}
@@ -60,7 +64,7 @@ body{{width:{w}px;height:{h}px;background:{T['bg']};color:{T['fg']};font-family:
 .pills{{display:flex;flex-wrap:wrap;gap:16px}}
 .pill{{font-size:26px;font-weight:700;letter-spacing:0.06em;border:3px solid {T['line']};border-radius:999px;padding:14px 28px}}
 .dm{{font-size:{44 if b['size'] == 'reel' else 36}px;font-weight:600;color:{T['fg']}}}
-.dm span{{background:{T['chipbg']};color:{T['chipfg']};padding:2px 16px 6px;border-radius:10px}}
+.dm span{{background:{T['chipbg']};color:{T['chipfg']};padding:0 6px 3px;border-radius:7px}}
 </style></head><body><div class="root">
 <div class="top"><span class="logo">cyber<b>x</b>LA</span><span class="count">{b.get('count', '')}</span></div>
 <div class="mid">{eyebrow}{b['body']}</div>
